@@ -1,0 +1,75 @@
+RENDER DEPLOYMENT CONFIGURATION
+
+Issue Fixed: tsx not found error
+
+Solution: The backend now compiles TypeScript to JavaScript during build, then runs the compiled code with plain Node.js.
+
+CRITICAL: You MUST update these settings in Render dashboard:
+
+STEP-BY-STEP FIX:
+
+1. Go to your Render dashboard: https://dashboard.render.com
+2. Click on your backend service
+3. Click "Settings" in the left sidebar
+4. Scroll to "Build & Deploy" section
+5. Update the following:
+
+   Build Command:
+   cd backend && npm install && npm run build
+
+   Start Command:
+   cd backend && node dist/server.js
+
+6. Click "Save Changes"
+7. Go to "Manual Deploy" and click "Deploy latest commit"
+
+RENDER SETTINGS (REQUIRED):
+
+1. Build Command:
+   cd backend && npm install && npm run build
+
+2. Start Command:
+   cd backend && node dist/server.js
+
+3. Root Directory (if deploying monorepo):
+   Leave blank or set to backend/
+
+4. Environment Variables (set in Render dashboard):
+   - NODE_ENV=production
+   - PORT=5000
+   - MONGODB_URI=your_mongodb_connection_string
+   - JWT_SECRET=your_jwt_secret
+   - FRONTEND_URL=your_frontend_url
+
+WHAT WAS CHANGED:
+
+1. package.json:
+   - Changed "start" script from "node --require tsx src/server.ts" to "node dist/server.js"
+   - Removed "start:prod" script (no longer needed)
+
+2. Dockerfile:
+   - Changed CMD from ["npm", "start"] to ["node", "dist/server.js"]
+   - This ensures Docker uses the compiled JavaScript directly
+
+HOW IT WORKS:
+
+1. During deployment, Render runs: npm install; npm run build
+2. The build script (tsc) compiles all TypeScript files from src/ to JavaScript in dist/
+3. The start command runs: node dist/server.js
+4. No tsx dependency needed in production
+
+LOCAL TESTING:
+
+Development (with hot reload):
+  npm run dev
+
+Production build test:
+  npm run build
+  npm start
+
+VERIFICATION:
+
+✓ Build creates dist/server.js and all compiled files
+✓ Server starts successfully with: node dist/server.js
+✓ No tsx or ts-node required in production
+✓ Works with plain Node.js 18+
